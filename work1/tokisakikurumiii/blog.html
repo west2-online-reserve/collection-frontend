@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>狂三の博客 · 时崎狂三主题个人站</title>
+<meta name="description" content="狂三主题个人博客：文章列表、收藏、标签云、深浅色切换，纯手写 HTML/CSS/JS。">
+<link rel="icon" type="image/png" href="./images/favicon.png">
+<style>
+/* ===== 主题变量：沿用狂三站配色，扩展浅色模式 ===== */
+:root, html[data-theme="dark"]{
+  --bg:#0d0b10; --main:#8c1c2b; --gold:#d4af37; --card:#16121a;
+  --line:rgba(212,175,55,.25); --text:#f2eceb; --dim:#9ca3af; --white:#fff;
+  --card-hit:#1e1924; --mark:#d4af37; --shadow:rgba(0,0,0,.5);
+  --trans:.3s ease;
+}
+html[data-theme="light"]{
+  --bg:#f5f1ea; --main:#8c1c2b; --gold:#9a7b1f; --card:#ffffff;
+  --line:rgba(140,28,43,.2); --text:#1c1618; --dim:#6b6468; --white:#fff;
+  --card-hit:#f0e9dd; --mark:#ffe36e; --shadow:rgba(90,50,20,.18);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:"Rajdhani","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px; line-height:1.6;
+  transition:background-color var(--trans), color var(--trans);
+}
+a{color:inherit;text-decoration:none}
+.container{max-width:1200px;margin:0 auto;padding:0 20px}
+
+/* ===== 顶部固定导航 ===== */
+.nav{
+  position:fixed;left:0;top:0;width:100%;height:64px;z-index:999;
+  background:var(--bg); border-bottom:1px solid var(--line);
+  backdrop-filter:blur(12px); opacity:.96;
+  transition:background-color var(--trans), border-color var(--trans);
+}
+.nav-inner{max-width:1200px;height:100%;margin:0 auto;padding:0 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-weight:700;font-size:20px;color:var(--gold);white-space:nowrap;letter-spacing:.5px}
+.logo span{color:var(--main)}
+.nav-menu{display:flex;gap:6px;list-style:none;flex-wrap:wrap}
+.nav-menu button{
+  background:transparent;border:1px solid transparent;color:var(--dim);
+  padding:7px 13px;border-radius:6px;cursor:pointer;font-size:14px;
+  font-family:inherit;transition:all var(--trans);
+}
+.nav-menu button:hover{color:var(--text);border-color:var(--line)}
+.nav-menu button.active{color:var(--white);background:var(--main);border-color:var(--main)}
+.nav-tools{display:flex;gap:8px;align-items:center}
+.icon-btn{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+  background:var(--card);color:var(--text);cursor:pointer;font-size:17px;
+  display:grid;place-items:center;transition:all var(--trans);
+}
+.icon-btn:hover{border-color:var(--gold);color:var(--gold);transform:rotate(-10deg)}
+.search-box{
+  display:flex;align-items:center;gap:6px;border:1px solid var(--line);
+  border-radius:20px;padding:5px 12px;background:var(--card);transition:all var(--trans);
+}
+.search-box:focus-within{border-color:var(--gold)}
+.search-box input{
+  background:transparent;border:none;outline:none;color:var(--text);
+  font-size:14px;width:130px;font-family:inherit;
+}
+.search-box input::placeholder{color:var(--dim)}
+
+/* ===== 主体 ===== */
+main{padding-top:88px;padding-bottom:80px;min-height:100vh}
+.page-head{margin-bottom:28px}
+.page-head h1{font-size:32px;color:var(--text);margin-bottom:6px}
+.page-head p{color:var(--dim);font-size:14px}
+.head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* 排序按钮组 */
+.sort-group{display:flex;gap:6px}
+.sort-group button{
+  background:var(--card);border:1px solid var(--line);color:var(--dim);
+  padding:6px 12px;border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit;
+  transition:all var(--trans);
+}
+.sort-group button:hover{color:var(--text)}
+.sort-group button.active{color:var(--gold);border-color:var(--gold)}
+.view{display:none;animation:fadeIn .3s ease}
+.view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ===== 文章卡片网格：三档响应式 1→2→3 列 ===== */
+.card-grid{display:grid;grid-template-columns:1fr;gap:22px}
+@media (min-width:768px){ .card-grid{grid-template-columns:repeat(2,1fr);gap:24px} }
+@media (min-width:1024px){ .card-grid{grid-template-columns:repeat(3,1fr);gap:26px} }
+
+.post-card{
+  position:relative;background:var(--card);border:1px solid var(--line);
+  border-radius:10px;overflow:hidden;cursor:pointer;
+  display:flex;flex-direction:column;
+  transition:transform var(--trans), box-shadow var(--trans), border-color var(--trans), background-color var(--trans);
+  animation:slideUp .4s ease both;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.post-card:hover{
+  transform:translateY(-6px);box-shadow:0 12px 28px var(--shadow);border-color:var(--gold);
+}
+.post-card .cover{width:100%;height:150px;object-fit:cover;background:var(--card-hit);display:block}
+.card-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:9px;flex:1}
+.card-title{
+  font-size:17px;font-weight:700;line-height:1.35;color:var(--text);
+  position:relative;display:inline-block;width:fit-content;
+}
+.card-title::after{
+  content:"";position:absolute;left:0;bottom:-2px;width:0;height:1px;
+  background:var(--gold);transition:width var(--trans);
+}
+.post-card:hover .card-title::after{width:100%}
+.card-excerpt{color:var(--dim);font-size:13.5px;line-height:1.6;flex:1}
+.card-meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim);flex-wrap:wrap}
+.tag{color:var(--gold);background:rgba(212,175,55,.1);border:1px solid var(--line);
+  padding:1px 8px;border-radius:10px;font-size:11px;cursor:pointer;transition:all var(--trans)}
+.tag:hover{background:var(--gold);color:var(--bg)}
+.fav-btn{
+  position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;
+  border:none;background:rgba(0,0,0,.45);color:#fff;font-size:17px;cursor:pointer;
+  display:grid;place-items:center;transition:all var(--trans);z-index:2;
+}
+.fav-btn:hover{transform:scale(1.12)}
+.fav-btn.on{color:var(--mark);background:rgba(0,0,0,.6)}
+.star-badge{position:absolute;top:10px;left:10px;font-size:16px;color:var(--mark);
+  text-shadow:0 1px 3px var(--shadow);z-index:2}
+mark{background:var(--mark);color:#1a1618;border-radius:2px;padding:0 1px}
+.empty{text-align:center;color:var(--dim);padding:60px 0;font-size:15px}
+
+/* ===== 标签云 ===== */
+.tag-cloud{display:flex;flex-wrap:wrap;gap:14px;align-items:baseline;padding:20px 0}
+.tag-cloud .tag{border:none;background:transparent;font-size:inherit;padding:4px 8px}
+.tag-cloud .tag:hover{color:var(--gold);background:transparent;text-shadow:0 0 12px var(--gold)}
+
+/* ===== 关于 ===== */
+.about{max-width:720px;line-height:1.9}
+.about h2{color:var(--gold);margin:20px 0 8px;font-size:20px}
+.about p{color:var(--dim);margin-bottom:12px}
+
+/* ===== 回到顶部：滚动>500px 出现，渐入渐出 ===== */
+#toTop{
+  position:fixed;right:26px;bottom:26px;width:46px;height:46px;border-radius:50%;
+  border:1px solid var(--gold);background:var(--card);color:var(--gold);
+  font-size:20px;cursor:pointer;z-index:998;
+  opacity:0;visibility:hidden;transform:translateY(12px);
+  transition:opacity var(--trans), transform var(--trans), visibility var(--trans), background-color var(--trans);
+}
+#toTop.show{opacity:1;visibility:visible;transform:none}
+#toTop:hover{background:var(--main);color:var(--white)}
+
+footer{text-align:center;color:var(--dim);font-size:12px;padding:30px 0;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="logo">狂三<span>の</span>博客</div>
+    <ul class="nav-menu" id="navMenu">
+      <li><button data-view="all" class="active">全部文章</button></li>
+      <li><button data-view="fav">我的收藏</button></li>
+      <li><button data-view="tags">标签云</button></li>
+      <li><button data-view="about">关于</button></li>
+    </ul>
+    <div class="nav-tools">
+      <div class="search-box"><span>🔍</span><input id="search" type="text" placeholder="搜索文章…"></div>
+      <button class="icon-btn" id="themeBtn" title="切换深浅色">🌙</button>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+  <!-- 视图1：全部文章 -->
+  <section class="view active" id="view-all">
+    <div class="page-head head-row">
+      <div><h1>全部文章</h1><p id="countTip">点击卡片阅读，⭐ 收藏到本地</p></div>
+      <div class="sort-group" id="sortGroup">
+        <button data-sort="new" class="active">最新发布</button>
+        <button data-sort="hot">阅读量最高</button>
+        <button data-sort="title">标题排序</button>
+      </div>
+    </div>
+    <div class="card-grid" id="gridAll"></div>
+  </section>
+
+  <!-- 视图2：我的收藏 -->
+  <section class="view" id="view-fav">
+    <div class="page-head"><h1>我的收藏</h1><p>收藏保存在浏览器本地（localStorage），刷新不丢失</p></div>
+    <div class="card-grid" id="gridFav"></div>
+  </section>
+
+  <!-- 视图3：标签云 -->
+  <section class="view" id="view-tags">
+    <div class="page-head"><h1>标签云</h1><p>字号随文章数量变化，点击标签筛选（地址栏带 ?tag= 参数）</p></div>
+    <div class="tag-cloud" id="tagCloud"></div>
+    <div class="card-grid" id="gridTag" style="margin-top:24px"></div>
+  </section>
+
+  <!-- 视图4：关于 -->
+  <section class="view" id="view-about">
+    <div class="about">
+      <h1>关于这个博客</h1>
+      <p>这是一个纯手写（HTML + CSS + JavaScript，零框架）的狂三主题个人博客。所有文章卡片由 JS 动态生成，数据硬编码在 <code>posts.js</code> 中。</p>
+      <h2>已实现的功能</h2>
+      <p>文章列表与独立详情页、URL 参数传文章标识（slug）、三档响应式布局、悬停与过渡动画、深浅色主题切换、导航视图切换、回到顶部按钮；以及收藏、相对时间、搜索高亮、标签云、文章排序等增强功能。</p>
+      <h2>技术说明</h2>
+      <p>配色沿用狂三站的深红 + 金色变量体系，图片素材复用 images 目录。Markdown 正文通过简易解析器渲染为 HTML。收藏与主题偏好存入 localStorage。</p>
+    </div>
+  </section>
+</main>
+
+<button id="toTop" title="回到顶部">↑</button>
+<footer>狂三の博客 · 手写 HTML / CSS / JS · 时崎狂三主题</footer>
+
+<script src="./posts.js?v=20261214f"></script>
+<script>
+/* ---------- 主题 ---------- */
+document.documentElement.setAttribute('data-theme', getTheme());
+const themeBtn = document.getElementById('themeBtn');
+function syncThemeBtn(){ themeBtn.textContent = getTheme()==='dark' ? '🌙' : '☀️'; }
+syncThemeBtn();
+themeBtn.addEventListener('click', () => {
+  setTheme(getTheme()==='dark' ? 'light' : 'dark');
+  syncThemeBtn();
+});
+
+/* ---------- 收藏（localStorage） ---------- */
+const FAV_KEY = 'kurumi_blog_favs';
+function getFavs(){ try{ return new Set(JSON.parse(localStorage.getItem(FAV_KEY)||'[]')); }catch(e){ return new Set(); } }
+function saveFavs(set){ localStorage.setItem(FAV_KEY, JSON.stringify([...set])); }
+let favs = getFavs();
+function toggleFav(id){
+  if(favs.has(id)) favs.delete(id); else favs.add(id);
+  saveFavs(favs);
+  renderAll();
+}
+
+/* ---------- 卡片渲染 ---------- */
+function cardHTML(p){
+  const faved = favs.has(p.id);
+  return `<article class="post-card" onclick="location.href='post.html?p=${p.slug}'">
+    ${faved ? '<span class="star-badge">⭐</span>' : ''}
+    <button class="fav-btn ${faved?'on':''}" title="${faved?'取消收藏':'收藏'}" onclick="event.stopPropagation();toggleFav(${p.id})">${faved?'★':'☆'}</button>
+    <img class="cover" src="${p.cover}" alt="" loading="lazy">
+    <div class="card-body">
+      <span class="card-title">${p.title}</span>
+      <p class="card-excerpt">${p.excerpt}</p>
+      <div class="card-meta">
+        ${p.tags.map(t=>`<span class="tag" onclick="event.stopPropagation();filterTag('${t}')">#${t}</span>`).join('')}
+        <span>🕐 ${relativeTime(p.hoursAgo)}</span>
+        <span>👁 ${p.views}</span>
+      </div>
+    </div>
+  </article>`;
+}
+function paint(el, list){
+  el.innerHTML = list.length ? list.map(cardHTML).join('')
+    : '<div class="empty">这里还没有文章～</div>';
+  highlightTextNodes(el, document.getElementById('search').value.trim());
+}
+
+/* ---------- 排序 ---------- */
+let curSort = 'new';
+function sorted(list){
+  const a = [...list];
+  if(curSort==='hot') a.sort((x,y)=>y.views-x.views);
+  else if(curSort==='title') a.sort((x,y)=>x.title.localeCompare(y.title,'zh'));
+  else a.sort((x,y)=>x.hoursAgo-y.hoursAgo);
+  return a;
+}
+document.getElementById('sortGroup').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  curSort = b.dataset.sort;
+  [...e.currentTarget.children].forEach(x=>x.classList.toggle('active',x===b));
+  renderAll();
+});
+
+/* ---------- 搜索 ---------- */
+document.getElementById('search').addEventListener('input', renderAll);
+
+/* ---------- 标签云 ---------- */
+function buildTagCloud(){
+  const counts = {};
+  POSTS.forEach(p=>p.tags.forEach(t=>counts[t]=(counts[t]||0)+1));
+  const max = Math.max(...Object.values(counts));
+  const el = document.getElementById('tagCloud');
+  el.innerHTML = Object.entries(counts).map(([t,c])=>{
+    const size = 14 + Math.round((c/max)*20);
+    return `<span class="tag" style="font-size:${size}px" onclick="filterTag('${t}')">#${t} <sub>${c}</sub></span>`;
+  }).join('');
+}
+
+/* ---------- 视图切换（导航菜单交互机制） ---------- */
+const urlTag = new URLSearchParams(location.search).get('tag');
+function switchView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('#navMenu button').forEach(b=>b.classList.toggle('active', b.dataset.view===name));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('navMenu').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  switchView(b.dataset.view);
+  if(b.dataset.view!=='tags') history.replaceState(null,'',location.pathname);
+});
+function filterTag(t){
+  switchView('tags');
+  const list = sorted(POSTS.filter(p=>p.tags.includes(t)));
+  paint(document.getElementById('gridTag'), list);
+  history.replaceState(null,'',location.pathname+'?tag='+encodeURIComponent(t));
+}
+
+/* ---------- 汇总渲染 ---------- */
+function renderAll(){
+  const kw = document.getElementById('search').value.trim();
+  const match = p => !kw || (p.title+p.excerpt+p.tags.join('')).toLowerCase().includes(kw.toLowerCase());
+  paint(document.getElementById('gridAll'), sorted(POSTS.filter(match)));
+  paint(document.getElementById('gridFav'), sorted(POSTS.filter(p=>favs.has(p.id)&&match(p))));
+  document.getElementById('countTip').textContent =
+    `共 ${POSTS.filter(match).length} 篇${kw?'（搜索：'+kw+'）':''} · 点击卡片阅读，⭐ 收藏到本地`;
+}
+
+/* ---------- 回到顶部 ---------- */
+const toTop = document.getElementById('toTop');
+window.addEventListener('scroll', ()=>{ toTop.classList.toggle('show', window.scrollY>500); }, {passive:true});
+toTop.addEventListener('click', ()=> window.scrollTo({top:0,behavior:'smooth'}));
+
+/* ---------- 初始化 ---------- */
+buildTagCloud();
+renderAll();
+if(urlTag){ switchView('tags'); paint(document.getElementById('gridTag'), sorted(POSTS.filter(p=>p.tags.includes(urlTag)))); }
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文章详情 · 狂三の博客</title>
+<meta name="description" content="狂三主题博客文章详情页，通过 URL 参数 ?id= 读取并渲染文章。">
+<link rel="icon" type="image/png" href="./images/favicon.png">
+<style>
+/* 与 blog.html 完全一致的主题变量，保证深浅色体验统一 */
+:root, html[data-theme="dark"]{
+  --bg:#0d0b10; --main:#8c1c2b; --gold:#d4af37; --card:#16121a;
+  --line:rgba(212,175,55,.25); --text:#f2eceb; --dim:#9ca3af; --white:#fff;
+  --shad:rgba(0,0,0,.5); --trans:.3s ease;
+}
+html[data-theme="light"]{
+  --bg:#f5f1ea; --main:#8c1c2b; --gold:#9a7b1f; --card:#ffffff;
+  --line:rgba(140,28,43,.2); --text:#1c1618; --dim:#6b6468; --white:#fff;
+  --shad:rgba(90,50,20,.18);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);
+  font-family:"Rajdhani","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.75;
+  transition:background-color var(--trans),color var(--trans)}
+a{color:var(--gold)}
+.container{max-width:860px;margin:0 auto;padding:0 20px}
+
+.topbar{position:fixed;left:0;top:0;width:100%;height:60px;z-index:99;
+  background:var(--bg);border-bottom:1px solid var(--line);opacity:.96;
+  backdrop-filter:blur(12px);transition:background-color var(--trans)}
+.topbar-inner{max-width:860px;height:100%;margin:0 auto;padding:0 20px;
+  display:flex;align-items:center;justify-content:space-between}
+.back{background:transparent;border:1px solid var(--line);color:var(--text);
+  padding:7px 14px;border-radius:6px;cursor:pointer;font-size:14px;font-family:inherit;
+  transition:all var(--trans)}
+.back:hover{border-color:var(--gold);color:var(--gold)}
+.brand{font-weight:700;color:var(--gold);font-size:18px}
+.brand span{color:var(--main)}
+.icon-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);
+  background:var(--card);color:var(--text);cursor:pointer;font-size:16px;
+  display:grid;place-items:center;transition:all var(--trans)}
+.icon-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+main{padding-top:92px;padding-bottom:70px}
+.cover{width:100%;height:300px;object-fit:cover;border-radius:12px;
+  box-shadow:0 10px 30px var(--shad);margin-bottom:28px}
+.post-head{margin-bottom:26px;border-bottom:1px solid var(--line);padding-bottom:20px}
+.post-title{font-size:34px;line-height:1.3;margin-bottom:14px;color:var(--text)}
+.post-meta{display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:var(--dim);font-size:13px}
+.post-meta .tag{color:var(--gold);border:1px solid var(--line);border-radius:10px;
+  padding:1px 10px;font-size:12px}
+
+/* Markdown 渲染样式 */
+.article{font-size:16px;line-height:1.9}
+.article h1,.article h2,.article h3,.article h4{color:var(--gold);margin:28px 0 12px;line-height:1.4}
+.article h1{font-size:26px}.article h2{font-size:22px}.article h3{font-size:18px}
+.article p{margin-bottom:16px;color:var(--text)}
+.article ul,.article ol{margin:0 0 18px 24px}
+.article li{margin-bottom:7px}
+.article blockquote{border-left:3px solid var(--main);background:var(--card);
+  padding:12px 18px;margin:18px 0;color:var(--dim);border-radius:0 8px 8px 0}
+.article code{background:var(--card);border:1px solid var(--line);border-radius:4px;
+  padding:1px 6px;font-size:14px;color:var(--gold)}
+.article pre{background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:16px;overflow-x:auto;margin:18px 0}
+.article pre code{background:transparent;border:none;padding:0;color:var(--text)}
+.article img{max-width:100%;height:auto;border-radius:10px;margin:18px 0;display:block;
+  box-shadow:0 6px 20px var(--shad)}
+
+.notfound{text-align:center;padding:80px 0;color:var(--dim)}
+.notfound h1{color:var(--gold);margin-bottom:12px}
+footer{text-align:center;color:var(--dim);font-size:12px;padding:26px 0;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <button class="back" onclick="history.length>1?history.back():location.href='blog.html'">← 返回列表</button>
+    <div class="brand">狂三<span>の</span>博客</div>
+    <button class="icon-btn" id="themeBtn" title="切换深浅色">🌙</button>
+  </div>
+</div>
+
+<main class="container" id="main"><!-- 内容由 JS 渲染 --></main>
+<footer>狂三の博客 · 文章详情 · 时崎狂三主题</footer>
+
+<script src="./posts.js?v=20261214f"></script>
+<script>
+/* 主题（与列表页共用 localStorage） */
+document.documentElement.setAttribute('data-theme', getTheme());
+const themeBtn = document.getElementById('themeBtn');
+function syncThemeBtn(){ themeBtn.textContent = getTheme()==='dark' ? '🌙' : '☀️'; }
+syncThemeBtn();
+themeBtn.addEventListener('click', ()=>{ setTheme(getTheme()==='dark'?'light':'dark'); syncThemeBtn(); });
+
+/* 文章定位：优先用稳定 slug（?p=music-playlist），旧链接 ?id= 仍兼容
+   用 slug 而不是自增 id，是为了避免文章增删后 id 漂移导致「点 A 显示 B」 */
+const qs = new URLSearchParams(location.search);
+const slug = qs.get('p');
+const rawId = qs.get('id');
+let post = slug ? POSTS.find(p => p.slug === slug) : null;
+if (!post && rawId !== null) post = POSTS.find(p => p.id === parseInt(rawId, 10));
+if (!post && !slug && rawId === null) post = POSTS[0]; // 无参数时默认第一篇，便于预览
+const main = document.getElementById('main');
+
+if(!post){
+  main.innerHTML = `<div class="notfound"><h1>404 · 文章不存在</h1>
+    <p>没有找到 ${slug ? 'p=' + slug : 'id=' + (rawId === null ? '（缺失）' : rawId)} 对应的文章。</p>
+    <p style="margin-top:18px"><a href="blog.html">→ 回到文章列表</a></p></div>`;
+  document.title = '文章未找到 · 狂三の博客';
+}else{
+  document.title = post.title + ' · 狂三の博客';
+  main.innerHTML = `
+    <img class="cover" src="${post.cover}" alt="${post.title}">
+    <div class="post-head">
+      <h1 class="post-title">${post.title}</h1>
+      <div class="post-meta">
+        ${post.tags.map(t=>`<span class="tag">#${t}</span>`).join('')}
+        <span>🕐 ${relativeTime(post.hoursAgo)}</span>
+        <span>👁 ${post.views} 次阅读</span>
+      </div>
+    </div>
+    <article class="article">${renderMarkdown(post.content)}</article>`;
+}
+</script>
+</body>
+</html>
